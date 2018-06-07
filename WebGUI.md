@@ -2,9 +2,13 @@
 
 # 安装
 
-1. 安装`shadowsocks-libev`
+1. 安装
+   `shadowsocks-libev`
+
     `wget --no-check-certificate -O shadowsocks-libev.sh https://raw.githubusercontent.com/teddysun/shadowsocks_install/master/shadowsocks-libev.sh`
+
      `chmod +x shadowsocks-libev.sh`
+
      `./shadowsocks-libev.sh 2>&1 | tee shadowsocks-libev.log`
 
 
@@ -35,7 +39,15 @@
 
     `ss-manager -m aes-256-cfb -u --manager-address 127.0.0.1:4000`
 
-2. 在每台机的`~/.ssmgr`路径下新建配置文件`ss.yml`，内容如下：
+    或者使用下面的文件方式
+
+    ss-manager-start.js   [ ss-manager -m aes-256-cfb -u --manager-address 127.0.0.1:4000 ]
+
+    `pm2 --name "ss-manager" start ./start-ss-manager.sh  --interpreter  bash`
+
+
+
+2. 在每台机的`~/.ssmgr`路径下新建配置文件`ss.yml`，内容如下(root/.ssmgr/ss.yml)：
 
     ```
     type: s
@@ -52,6 +64,8 @@
 
 3. 在每台机的启动`ssmgr`：
 
+    `pm2 --name "yourname" -f start ssmgr -x -- -c ss.yml`
+
     `ssmgr -c ss.yml`
 
 4. 然后是使用 webgui 这个 plugin，这部分可以在3台机的其中一台运行，也可以运行在其他位置，本文假设运行在`1.1.1.1`这台机上，首先在路径`~/.ssmgr`下添加配置文件`webgui.yml`：
@@ -60,9 +74,9 @@
     type: m
 
     manager:
-      # 本机服务器IP地址 <176.122.181.47:4001>
+      # 本机服务器IP地址 <176.122.181.47:4001>   这里的4001就是上面监听tcp的端口
       address: 176.122.181.47:4001
-      password: '123456'
+      password: 'Aiyuwan'
       # 这部分的端口和密码需要跟上一步 manager 参数里的保持一致，以连接 type s 部分监听的 tcp 端口
     plugins:
       flowSaver:
@@ -81,7 +95,7 @@
         # aiyuwan@163.com
         username: 'username'
         password: 'password'
-        host: 'smtp.your-email.com'
+        host: 'smtp.163.com'
         # 这部分的邮箱和密码是用于发送注册验证邮件，重置密码邮件 -- 需要开启邮箱 smtp
       webgui:
         use: true
@@ -121,6 +135,8 @@
 
     `ssmgr -c webgui.yml`
 
+     `pm2 --name "webgui.yml" -f start ssmgr -x -- -c webgui.yml`
+
 6. 如果上面的配置一切正常的话，打开`http://yourwebsite.com`就可以看到注册界面了，注册一个帐号，首个注册的帐号即为管理员
 
     ![signup](https://github.com/shadowsocks/shadowsocks-manager/blob/master/wikiImage/signup.png)
@@ -141,7 +157,7 @@
 
 使用 pm2 运行程序：
 
-    `pm2 --name "yourname" -f start ssmgr -x -- -c ss.yml`
+    `pm2 --name "ssyml" -f start ssmgr -x -- -c ss.yml`
 
 当然也可以用 `screen` 或 `tmux` 之类的工具。
 
